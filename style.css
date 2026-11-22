@@ -464,12 +464,22 @@ footer p:first-child{
 }
 
 @media (max-width: 600px) {
+    
+
     header{
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(15, 15, 15, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
 
     .menu-toggle{
         display: block !important;

@@ -455,7 +455,7 @@
                     btnReply.className = "btn btn-success";
                     btnReply.style.cssText = "padding:0.4rem 0.9rem;font-size:0.8rem;";
                     btnReply.innerHTML = `<i class="fas fa-reply"></i> Répondre`;
-                    btnReply.onclick = () => repondreMessage(msg.email, msg.nom, msg._id);
+                    btnReply.onclick = () => repondreMessage(msg.email, msg.nom || msg.name, msg._id);
 
                     // Bouton supprimer
                     const btnDelete = document.createElement("button");
@@ -477,32 +477,47 @@
 
 
         async function repondreMessage(email, nom, id){
-            // Marquer comme lu et répondu
+            // Préparer le mail
+            const subject = encodeURIComponent("Re: Message depuis Projet David Portfolio");
+            const body = encodeURIComponent(`Bonjour ${nom}, \n\nMerci pour votre message sur mon portfolio. \n\nCordialement, \nFAKOREDE Olaéwé David\nProjet David Portfolio\nfakoredeibe@gmail.com\n+229 01 50 56 49 13`);
+
+            // Ouvrir la messagerie immédiatement
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
+
+            // Marquer le massage comme répondu
             try{
-                await fetch(`${API_URL}/api/messages/${id}`, {
+                const res = await fetch(`${API_URL}/api/messages/${id}`, {
                     method: "PUT",
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({lu: true, repondu: true})
                 });
 
+                if (!res.ok){
+                    throw new Error(`Erreur HTTP ${res.status}`);
+                }
+
                 await renderMessages();
 
-                // ouvrir le client email
-                const subject = encodeURIComponent("Re: Message depuis Projet David Portfolio");
-                const body = encodeURIComponent(`Bonjour ${nom}, \n\nMerci pour votre message sur mon portfolio. \n\nCordialement, \nFAKOREDE Olaéwé David\nProjet David Portfolio\nfakoredeibe@gmail.com\n+229 01 50 56 49 13`);
-                window.open(`mailto:${email}?subject=${subject}$body=${body}`, "_blank");
-            }catch (err){}
-
-            
+                
+            }catch (err){
+                console.error("Erreur réponse :", err);
+                alert("Impossible de mettre à jour le message.");
+            }      
         }
 
         async function supprimerMessage(id){
             if(!confirm("Supprimer ce message ?")) return;
             try{
-                await fetch(`${API_URL}/api/messages/${id}`, {method: "DELETE"});
+                const res = await fetch(`${API_URL}/api/messages/${id}`, {method: "DELETE"});
+
+                if (!res.ok){
+                    throw new Error(`Erreur HTTP ${res.status}`);
+                }
                 await renderMessages();
+                alert("Message supprimé avec succès !");
             }catch (err){
-                alert("Erreur lors de la suppression");
+                console.error("Erreur suppression :", err);
+                alert("Impossible de supprimer ce message.");
             }
             
         }

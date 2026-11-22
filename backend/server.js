@@ -69,7 +69,7 @@ app.post("/api/items", async (req, res)=>{
 });
 
 app.delete("/api/items/:id", async (req, res)=>{
-    await Item.findByldAndDelete(req.params.id);
+    await Item.findByIdAndDelete(req.params.id);
     res.json({success: true});
 });
 
@@ -85,8 +85,42 @@ app.post("/api/messages", async (req, res)=>{
     res.json({success: true});
 });
 
+// Route pour marquer un message comme lu et répondu
+app.put("/api/messages/:id", async (req, res) => {
+    try {
+        const message = await Message.findByIdAndUpdate(req.params.id,
+            {
+                lu: true,
+                repondu: true
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!message){
+            return res.status(404).json({
+                success: false,
+                message: "Message introuvable"
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Message mise à jour"
+        });
+    } catch (err) {
+        console.error("Erreur mis à jour message :", err);
+        res.status(500).json({
+            success: false,
+            message: "Erreur serveur"
+        });
+    }
+});
+
 app.delete("/api/messages/:id", async (req, res)=>{
-    await Message.findByldAndDelete(req.params.id);
+    await Message.findByIdAndDelete(req.params.id);
     res.json({success: true});
 });
 
@@ -96,7 +130,7 @@ app.post('/api/login', (req, res) => {
   console.log("Tentative de login avec:", password);
 
   // Mets ici ton mot de passe admin. Tu peux le changer
-  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "davidmotdepasse";
+  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
   if (password === ADMIN_PASSWORD) {
     return res.json({ success: true, message: "Connecté" });
