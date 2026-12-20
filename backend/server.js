@@ -4,6 +4,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require('cors');
 
+const app = express();
+
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -14,7 +16,7 @@ const path = require("path");
 const { title } = require("process");
 
 
-const app = express();
+
 const PORT = process.env.PORT || 3000;
 
 
