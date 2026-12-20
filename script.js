@@ -1,6 +1,6 @@
 
 // Configuration
-const API_URL = "http://127.0.0.1:3000";
+const API_URL = "https://backend-david-1.onrender.com";
 
 //=== Données par défaut (exemples)
 const defaultItems = [
